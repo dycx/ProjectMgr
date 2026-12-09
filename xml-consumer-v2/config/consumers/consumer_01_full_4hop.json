@@ -1,0 +1,107 @@
+{
+  // Consumer 1: Preserves 100% of original 4-hop, composite key, 5 heterogeneous ClassB rules,
+  // local relation alias (b_backup via a.a2), L1 coalesce, L2 expr, L3 function, L4 derived slot,
+  // plus V2 compile-time expectedColumnCount contract & atomic write policy.
+  "consumerId": "consumer_01_full_4hop",
+  "fileName": "full_4hop_${bizDate}.csv",
+  "writeHeader": true,
+  "expectedColumnCount": 20,
+  "lineSeparator": "LF",
+  "errorPolicy": "FAIL_FAST",
+  "localRelations": [
+    {
+      // Same ClassB, different alias & source key (reuses pre-bound ClassB#k1 IndexHandle)
+      "alias": "b_backup",
+      "from": "a",
+      "sourceKey": "a2",
+      "targetCategory": "ClassB",
+      "targetKey": "k1",
+      "filter": "type == 'MAIN'",
+      "cardinality": "FIRST"
+    },
+    {
+      // L4 Virtual Derived Slot: computes 3 risk columns ONCE per ClassA row (shared across Super-DAG!)
+      "alias": "risk_calc",
+      "provider": "calc_risk_bundle",
+      "dependsOn": ["a", "b_list", "c", "d"],
+      "producedFields": ["score", "grade", "reason"]
+    }
+  ],
+  "columns": [
+    { "include": "common_a_fields" },
+
+    // Same ClassB, 5 distinct rules:
+    { "header": "b_main_x", "ref": "b_main.x", "default": "N/A" },
+    {
+      "header": "b_latest_sub_x",
+      "fromList": "b_list",
+      "filter": "type == 'SUB' && status == '1'",
+      "sortBy": "updateTime DESC, x ASC",
+      "pick": "x",
+      "default": "NONE"
+    },
+    {
+      "header": "b_valid_sum",
+      "fromList": "b_list",
+      "filter": "flag == 'Y'",
+      "agg": "SUM(amount)",
+      "converters": ["scale:2"],
+      "default": "0.00"
+    },
+    {
+      "header": "b_sub_count",
+      "fromList": "b_list",
+      "filter": "type == 'SUB'",
+      "agg": "COUNT()",
+      "default": "0"
+    },
+    { "header": "b_backup_x", "ref": "b_backup.x", "default": "" },
+
+    // Hop 2 (ClassC), Hop 3 (ClassD via composite key), Hop 4 (ClassE agg):
+    { "header": "c_name", "ref": "c.cName", "default": "" },
+    { "header": "d_z", "ref": "d.z", "default": "" },
+    { "header": "d_secret_masked", "ref": "d.dSecret", "converters": ["mask:2:2"], "default": "" },
+    {
+      "header": "e_active_sum",
+      "fromList": "e_list",
+      "filter": "active == 'true'",
+      "agg": "SUM(amount)",
+      "converters": ["scale:2"],
+      "default": "0.00"
+    },
+    {
+      "header": "e_codes",
+      "fromList": "e_list",
+      "filter": "active == 'true'",
+      "sortBy": "code ASC",
+      "agg": "JOIN(code,|)",
+      "default": ""
+    },
+
+    // L1 Coalesce fallback chain across B -> C -> A:
+    { "header": "coalesced_val", "coalesce": ["b_main.x2", "c.y2", "a.defVal"], "default": "EMPTY" },
+
+    // L2 Pre-compiled AST expression:
+    {
+      "header": "calc_price",
+      "expr": "a.bizType == 'A' ? b_main.price * b_main.qty : b_main.fixedAmt",
+      "converters": ["scale:2"],
+      "default": "0.00"
+    },
+
+    // L3 Single-column custom Java function (also queries ClassMeta outside DAG):
+    {
+      "header": "audit_tag",
+      "fn": "resolveAuditTag",
+      "args": ["a.a1", "d.z"]
+    },
+
+    // L4 Multi-column virtual derived slot (computed ONCE per row):
+    { "header": "risk_score", "ref": "risk_calc.score" },
+    { "header": "risk_grade", "ref": "risk_calc.grade" },
+    { "header": "risk_reason", "ref": "risk_calc.reason" },
+
+    // RFC-4180 special character note field:
+    { "header": "note", "ref": "a.note", "default": "" }
+  ]
+}

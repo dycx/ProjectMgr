@@ -1,0 +1,34 @@
+{
+  // Consumer 3: Streaming zero-materialization EXPAND (1:N LEFT JOIN) on ClassB + 2nd-hop ClassC.
+  "consumerId": "consumer_03_expand_1toN",
+  "fileName": "expand_1toN_${bizDate}.csv",
+  "writeHeader": true,
+  "expectedColumnCount": 5,
+  "localRelations": [
+    {
+      "alias": "b_exp",
+      "from": "a",
+      "sourceKey": "a1",
+      "targetCategory": "ClassB",
+      "targetKey": "k1",
+      "sortBy": "type ASC",
+      "cardinality": "EXPAND"
+    },
+    {
+      "alias": "c_exp",
+      "from": "b_exp",
+      "sourceKey": "x",
+      "targetCategory": "ClassC",
+      "targetKey": "k2",
+      "filter": "status == 'VALID'",
+      "cardinality": "FIRST"
+    }
+  ],
+  "columns": [
+    { "header": "a1", "ref": "a.a1" },
+    { "header": "b_type", "ref": "b_exp.type", "default": "NO_B" },
+    { "header": "b_x", "ref": "b_exp.x", "default": "" },
+    { "header": "c_name", "ref": "c_exp.cName", "default": "NO_C" },
+    { "header": "note", "ref": "a.note", "default": "" }
+  ]
+}

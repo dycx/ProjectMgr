@@ -1,0 +1,74 @@
+{
+  /*
+   * Compile-Time Source Schema Contract (prevents silent empty columns caused by typos in alias.attr).
+   * Supports explicit field types (STRING, INTEGER, DECIMAL, BOOLEAN, DATE, DATETIME) and wildcard
+   * prefix allowances (e.g. "af*" for benchmark dynamic fields) when allowDynamicPrefixes is configured.
+   */
+  "strictFieldValidation": true,
+  "categories": {
+    "ClassMeta": {
+      "fields": {
+        "batchId": "STRING",
+        "region": "STRING"
+      }
+    },
+    "ClassA": {
+      "allowPrefixes": ["af"],
+      "fields": {
+        "a1": "STRING",
+        "a2": "STRING",
+        "bizType": "STRING",
+        "flag": "STRING",
+        "defVal": "STRING",
+        "createdDate": "DATE",
+        "note": "STRING"
+      }
+    },
+    "ClassB": {
+      "allowPrefixes": ["bf"],
+      "fields": {
+        "k1": "STRING",
+        "type": "STRING",
+        "status": "STRING",
+        "flag": "STRING",
+        "x": "STRING",
+        "x2": "STRING",
+        "price": "DECIMAL",
+        "qty": "INTEGER",
+        "fixedAmt": "DECIMAL",
+        "amount": "DECIMAL",
+        "updateTime": "STRING"
+      }
+    },
+    "ClassC": {
+      "allowPrefixes": ["cf"],
+      "fields": {
+        "k2": "STRING",
+        "y": "STRING",
+        "bizType": "STRING",
+        "y2": "STRING",
+        "status": "STRING",
+        "cName": "STRING"
+      }
+    },
+    "ClassD": {
+      "allowPrefixes": ["df"],
+      "fields": {
+        "k3": "STRING",
+        "type": "STRING",
+        "z": "STRING",
+        "dScore": "DECIMAL",
+        "dSecret": "STRING"
+      }
+    },
+    "ClassE": {
+      "allowPrefixes": ["ef"],
+      "fields": {
+        "k4": "STRING",
+        "code": "STRING",
+        "amount": "DECIMAL",
+        "active": "BOOLEAN"
+      }
+    }
+  }
+}

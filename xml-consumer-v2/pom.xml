@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.demo</groupId>
+    <artifactId>xml-consumer-v2</artifactId>
+    <version>2.0.0</version>
+    <name>XML Consumer Engine V2 (IndexedRow + Merged Super-DAG + Bytecode CodeGen)</name>
+
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <!--
+      Out-of-the-box: Compiles and runs on pure JDK (see bash run.sh) with zero required third-party JARs,
+      using JDK's built-in StAX + javax.tools.JavaCompiler for whole-stage bytecode projection.
+      Production Maven integration: Optional mature adapters (Jackson YAML/JSON, AviatorScript, FastCSV)
+      can be enabled seamlessly via SPI without modifying core planner or Super-DAG execution classes.
+    -->
+    <dependencies>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>2.18.2</version>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>com.googlecode.aviator</groupId>
+            <artifactId>aviator</artifactId>
+            <version>5.4.3</version>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>de.siegmar</groupId>
+            <artifactId>fastcsv</artifactId>
+            <version>3.5.0</version>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+</project>

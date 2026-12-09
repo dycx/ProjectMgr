@@ -1,0 +1,54 @@
+{
+  // Global canonical Relation DAG shared across all 50 consumers.
+  // V2 upgrades: Dead-Join Pruning + Cross-Consumer Super-DAG CSE + Multi-Key Sort + onMultiple Guard.
+  "baseCategory": "ClassA",
+  "baseAlias": "a",
+  "relations": [
+    {
+      // Hop 1 (1:N): Fetch all matching ClassB sub-modules ONCE per ClassA row
+      "alias": "b_list",
+      "from": "a",
+      "sourceKey": "a1",
+      "targetCategory": "ClassB",
+      "targetKey": "k1",
+      "cardinality": "LIST"
+    },
+    {
+      // In-memory sublist derivation from b_list (zero extra index lookup; multi-column deterministic sort)
+      "alias": "b_main",
+      "fromSlot": "b_list",
+      "filter": "type == 'MAIN'",
+      "sortBy": "updateTime DESC, x ASC",
+      "cardinality": "FIRST",
+      "onMultiple": "FIRST"
+    },
+    {
+      // Hop 2: b_main.x -> ClassC.k2 (with status filter)
+      "alias": "c",
+      "from": "b_main",
+      "sourceKey": "x",
+      "targetCategory": "ClassC",
+      "targetKey": "k2",
+      "filter": "status == 'VALID'",
+      "cardinality": "FIRST"
+    },
+    {
+      // Hop 3 (Composite Key): (c.y, c.bizType) -> (ClassD.k3, ClassD.type)
+      "alias": "d",
+      "from": "c",
+      "sourceKeys": ["y", "bizType"],
+      "targetCategory": "ClassD",
+      "targetKeys": ["k3", "type"],
+      "cardinality": "FIRST"
+    },
+    {
+      // Hop 4 (1:N): d.z -> ClassE.k4 (kept as LIST for aggregation columns)
+      "alias": "e_list",
+      "from": "d",
+      "sourceKey": "z",
+      "targetCategory": "ClassE",
+      "targetKey": "k4",
+      "cardinality": "LIST"
+    }
+  ]
+}
