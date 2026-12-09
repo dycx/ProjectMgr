@@ -1,0 +1,8 @@
+{
+  // Reusable column groups to eliminate copy-paste across 50 consumer configs
+  "common_a_fields": [
+    { "header": "a1", "ref": "a.a1", "converters": ["trim"] },
+    { "header": "biz_type", "ref": "a.bizType", "converters": ["upper"] },
+    { "header": "created_ymd", "ref": "a.createdDate", "converters": ["date:yyyy-MM-dd->yyyyMMdd"] }
+  ]
+}

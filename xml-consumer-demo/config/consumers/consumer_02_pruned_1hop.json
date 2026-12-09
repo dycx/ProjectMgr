@@ -1,0 +1,13 @@
+{
+  // Consumer 2: Only references a.* and b_main.* — proves Dead-Join Pruning!
+  // Planner will prune c, d, e_list and never build indexes on ClassC/ClassD/ClassE.
+  "consumerId": "consumer_02_pruned_1hop",
+  "fileName": "pruned_1hop_${bizDate}.csv",
+  "writeHeader": true,
+  "baseFilter": "flag == 'Y'",
+  "columns": [
+    { "include": "common_a_fields" },
+    { "header": "b_main_x", "ref": "b_main.x", "default": "" },
+    { "header": "b_price", "ref": "b_main.price", "converters": ["scale:2"], "default": "0.00" }
+  ]
+}
