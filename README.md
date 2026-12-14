@@ -2,6 +2,8 @@
 
 一套面向**存量系统演进（Brownfield Engineering）**、契约式设计与 AI Agent 工程化的高确定性提示词框架，覆盖软件开发全生命周期：**存量锚定与需求边界 → 高阶算法 `grill-me` → 证据驱动 AI-Native SDD 与独立审计 → 契约编码（双熔断）与独立验收**。
 
+> 已有算法原文、想先验证关键规则？可单独试用[从原始材料到算法基线](./algorithm-baseline-trial/README.md)。最多两轮澄清和一次确认，附四个试跑示例。
+
 ---
 
 ## 核心原则：Codebase as First Evidence
